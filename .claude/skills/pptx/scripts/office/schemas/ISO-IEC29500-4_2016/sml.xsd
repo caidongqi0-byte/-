@@ -1,0 +1,920 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+  xmlns:s="http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes"
+  targetNamespace="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  elementFormDefault="qualified">
+  <xsd:import namespace="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    schemaLocation="shared-relationshipReference.xsd"/>
+  <xsd:import namespace="http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes"
+    schemaLocation="shared-commonSimpleTypes.xsd"/>
+  <xsd:import 
+    namespace="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+    schemaLocation="dml-spreadsheetDrawing.xsd"/>
+  <xsd:complexType name="CT_AutoFilter">
+    <xsd:sequence>
+      <xsd:element name="filterColumn" minOccurs="0" maxOccurs="unbounded" type="CT_FilterColumn"/>
+      <xsd:element name="sortState" minOccurs="0" maxOccurs="1" type="CT_SortState"/>
+      <xsd:element name="extLst" type="CT_ExtensionList" minOccurs="0" maxOccurs="1"/>
+    </xsd:sequence>
+    <xsd:attribute name="ref" type="ST_Ref"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_FilterColumn">
+    <xsd:choice minOccurs="0" maxOccurs="1">
+      <xsd:element name="filters" type="CT_Filters" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="top10" type="CT_Top10" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="customFilters" type="CT_CustomFilters" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="dynamicFilter" type="CT_DynamicFilter" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="colorFilter" type="CT_ColorFilter" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="iconFilter" minOccurs="0" maxOccurs="1" type="CT_IconFilter"/>
+      <xsd:element name="extLst" type="CT_ExtensionList" minOccurs="0" maxOccurs="1"/>
+    </xsd:choice>
+    <xsd:attribute name="colId" type="xsd:unsignedInt" use="required"/>
+    <xsd:attribute name="hiddenButton" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="showButton" type="xsd:boolean" use="optional" default="true"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Filters">
+    <xsd:sequence>
+      <xsd:element name="filter" type="CT_Filter" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="dateGroupItem" type="CT_DateGroupItem" minOccurs="0" maxOccurs="unbounded"
+      />
+    </xsd:sequence>
+    <xsd:attribute name="blank" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="calendarType" type="s:ST_CalendarType" use="optional" default="none"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Filter">
+    <xsd:attribute name="val" type="s:ST_Xstring"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CustomFilters">
+    <xsd:sequence>
+      <xsd:element name="customFilter" type="CT_CustomFilter" minOccurs="1" maxOccurs="2"/>
+    </xsd:sequence>
+    <xsd:attribute name="and" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CustomFilter">
+    <xsd:attribute name="operator" type="ST_FilterOperator" default="equal" use="optional"/>
+    <xsd:attribute name="val" type="s:ST_Xstring"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Top10">
+    <xsd:attribute name="top" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="percent" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="val" type="xsd:double" use="required"/>
+    <xsd:attribute name="filterVal" type="xsd:double" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_ColorFilter">
+    <xsd:attribute name="dxfId" type="ST_DxfId" use="optional"/>
+    <xsd:attribute name="cellColor" type="xsd:boolean" use="optional" default="true"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_IconFilter">
+    <xsd:attribute name="iconSet" type="ST_IconSetType" use="required"/>
+    <xsd:attribute name="iconId" type="xsd:unsignedInt" use="optional"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_FilterOperator">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="equal"/>
+      <xsd:enumeration value="lessThan"/>
+      <xsd:enumeration value="lessThanOrEqual"/>
+      <xsd:enumeration value="notEqual"/>
+      <xsd:enumeration value="greaterThanOrEqual"/>
+      <xsd:enumeration value="greaterThan"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_DynamicFilter">
+    <xsd:attribute name="type" type="ST_DynamicFilterType" use="required"/>
+    <xsd:attribute name="val" type="xsd:double" use="optional"/>
+    <xsd:attribute name="valIso" type="xsd:dateTime" use="optional"/>
+    <xsd:attribute name="maxVal" type="xsd:double" use="optional"/>
+    <xsd:attribute name="maxValIso" type="xsd:dateTime" use="optional"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_DynamicFilterType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="null"/>
+      <xsd:enumeration value="aboveAverage"/>
+      <xsd:enumeration value="belowAverage"/>
+      <xsd:enumeration value="tomorrow"/>
+      <xsd:enumeration value="today"/>
+      <xsd:enumeration value="yesterday"/>
+      <xsd:enumeration value="nextWeek"/>
+      <xsd:enumeration value="thisWeek"/>
+      <xsd:enumeration value="lastWeek"/>
+      <xsd:enumeration value="nextMonth"/>
+      <xsd:enumeration value="thisMonth"/>
+      <xsd:enumeration value="lastMonth"/>
+      <xsd:enumeration value="nextQuarter"/>
+      <xsd:enumeration value="thisQuarter"/>
+      <xsd:enumeration value="lastQuarter"/>
+      <xsd:enumeration value="nextYear"/>
+      <xsd:enumeration value="thisYear"/>
+      <xsd:enumeration value="lastYear"/>
+      <xsd:enumeration value="yearToDate"/>
+      <xsd:enumeration value="Q1"/>
+      <xsd:enumeration value="Q2"/>
+      <xsd:enumeration value="Q3"/>
+      <xsd:enumeration value="Q4"/>
+      <xsd:enumeration value="M1"/>
+      <xsd:enumeration value="M2"/>
+      <xsd:enumeration value="M3"/>
+      <xsd:enumeration value="M4"/>
+      <xsd:enumeration value="M5"/>
+      <xsd:enumeration value="M6"/>
+      <xsd:enumeration value="M7"/>
+      <xsd:enumeration value="M8"/>
+      <xsd:enumeration value="M9"/>
+      <xsd:enumeration value="M10"/>
+      <xsd:enumeration value="M11"/>
+      <xsd:enumeration value="M12"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_IconSetType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="3Arrows"/>
+      <xsd:enumeration value="3ArrowsGray"/>
+      <xsd:enumeration value="3Flags"/>
+      <xsd:enumeration value="3TrafficLights1"/>
+      <xsd:enumeration value="3TrafficLights2"/>
+      <xsd:enumeration value="3Signs"/>
+      <xsd:enumeration value="3Symbols"/>
+      <xsd:enumeration value="3Symbols2"/>
+      <xsd:enumeration value="4Arrows"/>
+      <xsd:enumeration value="4ArrowsGray"/>
+      <xsd:enumeration value="4RedToBlack"/>
+      <xsd:enumeration value="4Rating"/>
+      <xsd:enumeration value="4TrafficLights"/>
+      <xsd:enumeration value="5Arrows"/>
+      <xsd:enumeration value="5ArrowsGray"/>
+      <xsd:enumeration value="5Rating"/>
+      <xsd:enumeration value="5Quarters"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_SortState">
+    <xsd:sequence>
+      <xsd:element name="sortCondition" minOccurs="0" maxOccurs="64" type="CT_SortCondition"/>
+      <xsd:element name="extLst" type="CT_ExtensionList" minOccurs="0" maxOccurs="1"/>
+    </xsd:sequence>
+    <xsd:attribute name="columnSort" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="caseSensitive" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="sortMethod" type="ST_SortMethod" use="optional" default="none"/>
+    <xsd:attribute name="ref" type="ST_Ref" use="required"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_SortCondition">
+    <xsd:attribute name="descending" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="sortBy" type="ST_SortBy" use="optional" default="value"/>
+    <xsd:attribute name="ref" type="ST_Ref" use="required"/>
+    <xsd:attribute name="customList" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="dxfId" type="ST_DxfId" use="optional"/>
+    <xsd:attribute name="iconSet" type="ST_IconSetType" use="optional" default="3Arrows"/>
+    <xsd:attribute name="iconId" type="xsd:unsignedInt" use="optional"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_SortBy">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="value"/>
+      <xsd:enumeration value="cellColor"/>
+      <xsd:enumeration value="fontColor"/>
+      <xsd:enumeration value="icon"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_SortMethod">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="stroke"/>
+      <xsd:enumeration value="pinYin"/>
+      <xsd:enumeration value="none"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_DateGroupItem">
+    <xsd:attribute name="year" type="xsd:unsignedShort" use="required"/>
+    <xsd:attribute name="month" type="xsd:unsignedShort" use="optional"/>
+    <xsd:attribute name="day" type="xsd:unsignedShort" use="optional"/>
+    <xsd:attribute name="hour" type="xsd:unsignedShort" use="optional"/>
+    <xsd:attribute name="minute" type="xsd:unsignedShort" use="optional"/>
+    <xsd:attribute name="second" type="xsd:unsignedShort" use="optional"/>
+    <xsd:attribute name="dateTimeGrouping" type="ST_DateTimeGrouping" use="required"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_DateTimeGrouping">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="year"/>
+      <xsd:enumeration value="month"/>
+      <xsd:enumeration value="day"/>
+      <xsd:enumeration value="hour"/>
+      <xsd:enumeration value="minute"/>
+      <xsd:enumeration value="second"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_CellRef">
+    <xsd:restriction base="xsd:string"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_Ref">
+    <xsd:restriction base="xsd:string"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_RefA">
+    <xsd:restriction base="xsd:string"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_Sqref">
+    <xsd:list itemType="ST_Ref"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_Formula">
+    <xsd:restriction base="s:ST_Xstring"/>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_UnsignedIntHex">
+    <xsd:restriction base="xsd:hexBinary">
+      <xsd:length value="4"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_UnsignedShortHex">
+    <xsd:restriction base="xsd:hexBinary">
+      <xsd:length value="2"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_XStringElement">
+    <xsd:attribute name="v" type="s:ST_Xstring" use="required"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Extension">
+    <xsd:sequence>
+      <xsd:any processContents="lax"/>
+    </xsd:sequence>
+    <xsd:attribute name="uri" type="xsd:token"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_ObjectAnchor">
+    <xsd:sequence>
+      <xsd:element ref="xdr:from" minOccurs="1" maxOccurs="1"/>
+      <xsd:element ref="xdr:to" minOccurs="1" maxOccurs="1"/>
+    </xsd:sequence>
+    <xsd:attribute name="moveWithCells" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="sizeWithCells" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:group name="EG_ExtensionList">
+    <xsd:sequence>
+      <xsd:element name="ext" type="CT_Extension" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:complexType name="CT_ExtensionList">
+    <xsd:sequence>
+      <xsd:group ref="EG_ExtensionList" minOccurs="0"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:element name="calcChain" type="CT_CalcChain"/>
+  <xsd:complexType name="CT_CalcChain">
+    <xsd:sequence>
+      <xsd:element name="c" type="CT_CalcCell" minOccurs="1" maxOccurs="unbounded"/>
+      <xsd:element name="extLst" minOccurs="0" type="CT_ExtensionList"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CalcCell">
+    <xsd:attribute name="r" type="ST_CellRef" use="optional"/>
+    <xsd:attribute name="ref" type="ST_CellRef" use="optional"/>
+    <xsd:attribute name="i" type="xsd:int" use="optional" default="0"/>
+    <xsd:attribute name="s" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="l" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="t" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="a" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:element name="comments" type="CT_Comments"/>
+  <xsd:complexType name="CT_Comments">
+    <xsd:sequence>
+      <xsd:element name="authors" type="CT_Authors" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="commentList" type="CT_CommentList" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="extLst" minOccurs="0" type="CT_ExtensionList"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Authors">
+    <xsd:sequence>
+      <xsd:element name="author" type="s:ST_Xstring" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CommentList">
+    <xsd:sequence>
+      <xsd:element name="comment" type="CT_Comment" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Comment">
+    <xsd:sequence>
+      <xsd:element name="text" type="CT_Rst" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="commentPr" type="CT_CommentPr" minOccurs="0" maxOccurs="1"/>
+    </xsd:sequence>
+    <xsd:attribute name="ref" type="ST_Ref" use="required"/>
+    <xsd:attribute name="authorId" type="xsd:unsignedInt" use="required"/>
+    <xsd:attribute name="guid" type="s:ST_Guid" use="optional"/>
+    <xsd:attribute name="shapeId" type="xsd:unsignedInt" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CommentPr">
+    <xsd:sequence>
+      <xsd:element name="anchor" type="CT_ObjectAnchor" minOccurs="1" maxOccurs="1"/>
+    </xsd:sequence>
+    <xsd:attribute name="locked" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="defaultSize" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="print" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="disabled" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="autoFill" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="autoLine" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="altText" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="textHAlign" type="ST_TextHAlign" use="optional" default="left"/>
+    <xsd:attribute name="textVAlign" type="ST_TextVAlign" use="optional" default="top"/>
+    <xsd:attribute name="lockText" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="justLastX" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="autoScale" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_TextHAlign">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="left"/>
+      <xsd:enumeration value="center"/>
+      <xsd:enumeration value="right"/>
+      <xsd:enumeration value="justify"/>
+      <xsd:enumeration value="distributed"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_TextVAlign">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="top"/>
+      <xsd:enumeration value="center"/>
+      <xsd:enumeration value="bottom"/>
+      <xsd:enumeration value="justify"/>
+      <xsd:enumeration value="distributed"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:element name="MapInfo" type="CT_MapInfo"/>
+  <xsd:complexType name="CT_MapInfo">
+    <xsd:sequence>
+      <xsd:element name="Schema" type="CT_Schema" minOccurs="1" maxOccurs="unbounded"/>
+      <xsd:element name="Map" type="CT_Map" minOccurs="1" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="SelectionNamespaces" type="xsd:string" use="required"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Schema" mixed="true">
+    <xsd:sequence>
+      <xsd:any/>
+    </xsd:sequence>
+    <xsd:attribute name="ID" type="xsd:string" use="required"/>
+    <xsd:attribute name="SchemaRef" type="xsd:string" use="optional"/>
+    <xsd:attribute name="Namespace" type="xsd:string" use="optional"/>
+    <xsd:attribute name="SchemaLanguage" type="xsd:token" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Map">
+    <xsd:sequence>
+      <xsd:element name="DataBinding" type="CT_DataBinding" minOccurs="0" maxOccurs="1"/>
+    </xsd:sequence>
+    <xsd:attribute name="ID" type="xsd:unsignedInt" use="required"/>
+    <xsd:attribute name="Name" type="xsd:string" use="required"/>
+    <xsd:attribute name="RootElement" type="xsd:string" use="required"/>
+    <xsd:attribute name="SchemaID" type="xsd:string" use="required"/>
+    <xsd:attribute name="ShowImportExportValidationErrors" type="xsd:boolean" use="required"/>
+    <xsd:attribute name="AutoFit" type="xsd:boolean" use="required"/>
+    <xsd:attribute name="Append" type="xsd:boolean" use="required"/>
+    <xsd:attribute name="PreserveSortAFLayout" type="xsd:boolean" use="required"/>
+    <xsd:attribute name="PreserveFormat" type="xsd:boolean" use="required"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_DataBinding">
+    <xsd:sequence>
+      <xsd:any/>
+    </xsd:sequence>
+    <xsd:attribute name="DataBindingName" type="xsd:string" use="optional"/>
+    <xsd:attribute name="FileBinding" type="xsd:boolean" use="optional"/>
+    <xsd:attribute name="ConnectionID" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="FileBindingName" type="xsd:string" use="optional"/>
+    <xsd:attribute name="DataBindingLoadMode" type="xsd:unsignedInt" use="required"/>
+  </xsd:complexType>
+  <xsd:element name="connections" type="CT_Connections"/>
+  <xsd:complexType name="CT_Connections">
+    <xsd:sequence>
+      <xsd:element name="connection" minOccurs="1" maxOccurs="unbounded" type="CT_Connection"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Connection">
+    <xsd:sequence>
+      <xsd:element name="dbPr" minOccurs="0" maxOccurs="1" type="CT_DbPr"/>
+      <xsd:element name="olapPr" minOccurs="0" maxOccurs="1" type="CT_OlapPr"/>
+      <xsd:element name="webPr" minOccurs="0" maxOccurs="1" type="CT_WebPr"/>
+      <xsd:element name="textPr" minOccurs="0" maxOccurs="1" type="CT_TextPr"/>
+      <xsd:element name="parameters" minOccurs="0" maxOccurs="1" type="CT_Parameters"/>
+      <xsd:element name="extLst" minOccurs="0" maxOccurs="1" type="CT_ExtensionList"/>
+    </xsd:sequence>
+    <xsd:attribute name="id" use="required" type="xsd:unsignedInt"/>
+    <xsd:attribute name="sourceFile" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="odcFile" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="keepAlive" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="interval" use="optional" type="xsd:unsignedInt" default="0"/>
+    <xsd:attribute name="name" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="description" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="type" use="optional" type="xsd:unsignedInt"/>
+    <xsd:attribute name="reconnectionMethod" use="optional" type="xsd:unsignedInt" default="1"/>
+    <xsd:attribute name="refreshedVersion" use="required" type="xsd:unsignedByte"/>
+    <xsd:attribute name="minRefreshableVersion" use="optional" type="xsd:unsignedByte" default="0"/>
+    <xsd:attribute name="savePassword" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="new" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="deleted" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="onlyUseConnectionFile" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="background" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="refreshOnLoad" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="saveData" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="credentials" use="optional" type="ST_CredMethod" default="integrated"/>
+    <xsd:attribute name="singleSignOnId" use="optional" type="s:ST_Xstring"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_CredMethod">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="integrated"/>
+      <xsd:enumeration value="none"/>
+      <xsd:enumeration value="stored"/>
+      <xsd:enumeration value="prompt"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_DbPr">
+    <xsd:attribute name="connection" use="required" type="s:ST_Xstring"/>
+    <xsd:attribute name="command" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="serverCommand" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="commandType" use="optional" type="xsd:unsignedInt" default="2"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_OlapPr">
+    <xsd:attribute name="local" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="localConnection" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="localRefresh" use="optional" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="sendLocale" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="rowDrillCount" use="optional" type="xsd:unsignedInt"/>
+    <xsd:attribute name="serverFill" use="optional" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="serverNumberFormat" use="optional" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="serverFont" use="optional" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="serverFontColor" use="optional" type="xsd:boolean" default="true"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_WebPr">
+    <xsd:sequence>
+      <xsd:element name="tables" minOccurs="0" maxOccurs="1" type="CT_Tables"/>
+    </xsd:sequence>
+    <xsd:attribute name="xml" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="sourceData" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="parsePre" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="consecutive" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="firstRow" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="xl97" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="textDates" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="xl2000" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="url" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="post" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="htmlTables" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="htmlFormat" use="optional" type="ST_HtmlFmt" default="none"/>
+    <xsd:attribute name="editPage" use="optional" type="s:ST_Xstring"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_HtmlFmt">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="none"/>
+      <xsd:enumeration value="rtf"/>
+      <xsd:enumeration value="all"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_Parameters">
+    <xsd:sequence>
+      <xsd:element name="parameter" minOccurs="1" maxOccurs="unbounded" type="CT_Parameter"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" use="optional" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Parameter">
+    <xsd:attribute name="name" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="sqlType" use="optional" type="xsd:int" default="0"/>
+    <xsd:attribute name="parameterType" use="optional" type="ST_ParameterType" default="prompt"/>
+    <xsd:attribute name="refreshOnChange" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="prompt" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="boolean" use="optional" type="xsd:boolean"/>
+    <xsd:attribute name="double" use="optional" type="xsd:double"/>
+    <xsd:attribute name="integer" use="optional" type="xsd:int"/>
+    <xsd:attribute name="string" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="cell" use="optional" type="s:ST_Xstring"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_ParameterType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="prompt"/>
+      <xsd:enumeration value="value"/>
+      <xsd:enumeration value="cell"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_Tables">
+    <xsd:choice minOccurs="1" maxOccurs="unbounded">
+      <xsd:element name="m" type="CT_TableMissing"/>
+      <xsd:element name="s" type="CT_XStringElement"/>
+      <xsd:element name="x" type="CT_Index"/>
+    </xsd:choice>
+    <xsd:attribute name="count" use="optional" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_TableMissing"/>
+  <xsd:complexType name="CT_TextPr">
+    <xsd:sequence>
+      <xsd:element name="textFields" minOccurs="0" maxOccurs="1" type="CT_TextFields"/>
+    </xsd:sequence>
+    <xsd:attribute name="prompt" use="optional" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="fileType" use="optional" type="ST_FileType" default="win"/>
+    <xsd:attribute name="codePage" use="optional" type="xsd:unsignedInt" default="1252"/>
+    <xsd:attribute name="characterSet" use="optional" type="xsd:string"/>
+    <xsd:attribute name="firstRow" use="optional" type="xsd:unsignedInt" default="1"/>
+    <xsd:attribute name="sourceFile" use="optional" type="s:ST_Xstring" default=""/>
+    <xsd:attribute name="delimited" use="optional" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="decimal" use="optional" type="s:ST_Xstring" default="."/>
+    <xsd:attribute name="thousands" use="optional" type="s:ST_Xstring" default=","/>
+    <xsd:attribute name="tab" use="optional" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="space" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="comma" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="semicolon" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="consecutive" use="optional" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="qualifier" use="optional" type="ST_Qualifier" default="doubleQuote"/>
+    <xsd:attribute name="delimiter" use="optional" type="s:ST_Xstring"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_FileType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="mac"/>
+      <xsd:enumeration value="win"/>
+      <xsd:enumeration value="dos"/>
+      <xsd:enumeration value="lin"/>
+      <xsd:enumeration value="other"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:simpleType name="ST_Qualifier">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="doubleQuote"/>
+      <xsd:enumeration value="singleQuote"/>
+      <xsd:enumeration value="none"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_TextFields">
+    <xsd:sequence>
+      <xsd:element name="textField" minOccurs="1" maxOccurs="unbounded" type="CT_TextField"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" use="optional" type="xsd:unsignedInt" default="1"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_TextField">
+    <xsd:attribute name="type" use="optional" type="ST_ExternalConnectionType" default="general"/>
+    <xsd:attribute name="position" use="optional" type="xsd:unsignedInt" default="0"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_ExternalConnectionType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="general"/>
+      <xsd:enumeration value="text"/>
+      <xsd:enumeration value="MDY"/>
+      <xsd:enumeration value="DMY"/>
+      <xsd:enumeration value="YMD"/>
+      <xsd:enumeration value="MYD"/>
+      <xsd:enumeration value="DYM"/>
+      <xsd:enumeration value="YDM"/>
+      <xsd:enumeration value="skip"/>
+      <xsd:enumeration value="EMD"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:element name="pivotCacheDefinition" type="CT_PivotCacheDefinition"/>
+  <xsd:element name="pivotCacheRecords" type="CT_PivotCacheRecords"/>
+  <xsd:element name="pivotTableDefinition" type="CT_pivotTableDefinition"/>
+  <xsd:complexType name="CT_PivotCacheDefinition">
+    <xsd:sequence>
+      <xsd:element name="cacheSource" type="CT_CacheSource" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="cacheFields" type="CT_CacheFields" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="cacheHierarchies" minOccurs="0" type="CT_CacheHierarchies"/>
+      <xsd:element name="kpis" minOccurs="0" type="CT_PCDKPIs"/>
+      <xsd:element name="tupleCache" minOccurs="0" type="CT_TupleCache"/>
+      <xsd:element name="calculatedItems" minOccurs="0" type="CT_CalculatedItems"/>
+      <xsd:element name="calculatedMembers" type="CT_CalculatedMembers" minOccurs="0"/>
+      <xsd:element name="dimensions" type="CT_Dimensions" minOccurs="0"/>
+      <xsd:element name="measureGroups" type="CT_MeasureGroups" minOccurs="0"/>
+      <xsd:element name="maps" type="CT_MeasureDimensionMaps" minOccurs="0"/>
+      <xsd:element name="extLst" minOccurs="0" type="CT_ExtensionList"/>
+    </xsd:sequence>
+    <xsd:attribute ref="r:id" use="optional"/>
+    <xsd:attribute name="invalid" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="saveData" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="refreshOnLoad" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="optimizeMemory" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="enableRefresh" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="refreshedBy" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="refreshedDate" type="xsd:double" use="optional"/>
+    <xsd:attribute name="refreshedDateIso" type="xsd:dateTime" use="optional"/>
+    <xsd:attribute name="backgroundQuery" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="missingItemsLimit" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="createdVersion" type="xsd:unsignedByte" use="optional" default="0"/>
+    <xsd:attribute name="refreshedVersion" type="xsd:unsignedByte" use="optional" default="0"/>
+    <xsd:attribute name="minRefreshableVersion" type="xsd:unsignedByte" use="optional" default="0"/>
+    <xsd:attribute name="recordCount" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="upgradeOnRefresh" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="tupleCache" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="supportSubquery" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="supportAdvancedDrill" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CacheFields">
+    <xsd:sequence>
+      <xsd:element name="cacheField" type="CT_CacheField" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CacheField">
+    <xsd:sequence>
+      <xsd:element name="sharedItems" type="CT_SharedItems" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="fieldGroup" minOccurs="0" type="CT_FieldGroup"/>
+      <xsd:element name="mpMap" minOccurs="0" maxOccurs="unbounded" type="CT_X"/>
+      <xsd:element name="extLst" minOccurs="0" type="CT_ExtensionList"/>
+    </xsd:sequence>
+    <xsd:attribute name="name" type="s:ST_Xstring" use="required"/>
+    <xsd:attribute name="caption" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="propertyName" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="serverField" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="uniqueList" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="numFmtId" type="ST_NumFmtId" use="optional"/>
+    <xsd:attribute name="formula" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="sqlType" type="xsd:int" use="optional" default="0"/>
+    <xsd:attribute name="hierarchy" type="xsd:int" use="optional" default="0"/>
+    <xsd:attribute name="level" type="xsd:unsignedInt" use="optional" default="0"/>
+    <xsd:attribute name="databaseField" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="mappingCount" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="memberPropertyField" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CacheSource">
+    <xsd:choice minOccurs="0" maxOccurs="1">
+      <xsd:element name="worksheetSource" type="CT_WorksheetSource" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="consolidation" type="CT_Consolidation" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="extLst" type="CT_ExtensionList" minOccurs="0"/>
+    </xsd:choice>
+    <xsd:attribute name="type" type="ST_SourceType" use="required"/>
+    <xsd:attribute name="connectionId" type="xsd:unsignedInt" default="0" use="optional"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_SourceType">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="worksheet"/>
+      <xsd:enumeration value="external"/>
+      <xsd:enumeration value="consolidation"/>
+      <xsd:enumeration value="scenario"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_WorksheetSource">
+    <xsd:attribute name="ref" type="ST_Ref" use="optional"/>
+    <xsd:attribute name="name" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="sheet" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute ref="r:id" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Consolidation">
+    <xsd:sequence>
+      <xsd:element name="pages" type="CT_Pages" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="rangeSets" type="CT_RangeSets" minOccurs="1" maxOccurs="1"/>
+    </xsd:sequence>
+    <xsd:attribute name="autoPage" type="xsd:boolean" default="true" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Pages">
+    <xsd:sequence>
+      <xsd:element name="page" type="CT_PCDSCPage" minOccurs="1" maxOccurs="4"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_PCDSCPage">
+    <xsd:sequence>
+      <xsd:element name="pageItem" type="CT_PageItem" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_PageItem">
+    <xsd:attribute name="name" type="s:ST_Xstring" use="required"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_RangeSets">
+    <xsd:sequence>
+      <xsd:element name="rangeSet" type="CT_RangeSet" minOccurs="1" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_RangeSet">
+    <xsd:attribute name="i1" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="i2" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="i3" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="i4" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="ref" type="ST_Ref" use="optional"/>
+    <xsd:attribute name="name" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute name="sheet" type="s:ST_Xstring" use="optional"/>
+    <xsd:attribute ref="r:id" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_SharedItems">
+    <xsd:choice minOccurs="0" maxOccurs="unbounded">
+      <xsd:element name="m" type="CT_Missing" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="n" type="CT_Number" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="b" type="CT_Boolean" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="e" type="CT_Error" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="s" type="CT_String" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="d" type="CT_DateTime" minOccurs="1" maxOccurs="1"/>
+    </xsd:choice>
+    <xsd:attribute name="containsSemiMixedTypes" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="containsNonDate" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="containsDate" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="containsString" type="xsd:boolean" use="optional" default="true"/>
+    <xsd:attribute name="containsBlank" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="containsMixedTypes" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="containsNumber" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="containsInteger" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="minValue" type="xsd:double" use="optional"/>
+    <xsd:attribute name="maxValue" type="xsd:double" use="optional"/>
+    <xsd:attribute name="minDate" type="xsd:dateTime" use="optional"/>
+    <xsd:attribute name="maxDate" type="xsd:dateTime" use="optional"/>
+    <xsd:attribute name="count" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="longText" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Missing">
+    <xsd:sequence>
+      <xsd:element name="tpls" minOccurs="0" maxOccurs="unbounded" type="CT_Tuples"/>
+      <xsd:element name="x" minOccurs="0" maxOccurs="unbounded" type="CT_X"/>
+    </xsd:sequence>
+    <xsd:attribute name="u" type="xsd:boolean"/>
+    <xsd:attribute name="f" type="xsd:boolean"/>
+    <xsd:attribute name="c" type="s:ST_Xstring"/>
+    <xsd:attribute name="cp" type="xsd:unsignedInt"/>
+    <xsd:attribute name="in" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="bc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="fc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="i" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="un" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="st" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="b" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Number">
+    <xsd:sequence>
+      <xsd:element name="tpls" minOccurs="0" maxOccurs="unbounded" type="CT_Tuples"/>
+      <xsd:element name="x" minOccurs="0" maxOccurs="unbounded" type="CT_X"/>
+    </xsd:sequence>
+    <xsd:attribute name="v" use="required" type="xsd:double"/>
+    <xsd:attribute name="u" type="xsd:boolean"/>
+    <xsd:attribute name="f" type="xsd:boolean"/>
+    <xsd:attribute name="c" type="s:ST_Xstring"/>
+    <xsd:attribute name="cp" type="xsd:unsignedInt"/>
+    <xsd:attribute name="in" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="bc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="fc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="i" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="un" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="st" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="b" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Boolean">
+    <xsd:sequence>
+      <xsd:element name="x" minOccurs="0" maxOccurs="unbounded" type="CT_X"/>
+    </xsd:sequence>
+    <xsd:attribute name="v" use="required" type="xsd:boolean"/>
+    <xsd:attribute name="u" type="xsd:boolean"/>
+    <xsd:attribute name="f" type="xsd:boolean"/>
+    <xsd:attribute name="c" type="s:ST_Xstring"/>
+    <xsd:attribute name="cp" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Error">
+    <xsd:sequence>
+      <xsd:element name="tpls" minOccurs="0" type="CT_Tuples"/>
+      <xsd:element name="x" minOccurs="0" maxOccurs="unbounded" type="CT_X"/>
+    </xsd:sequence>
+    <xsd:attribute name="v" use="required" type="s:ST_Xstring"/>
+    <xsd:attribute name="u" type="xsd:boolean"/>
+    <xsd:attribute name="f" type="xsd:boolean"/>
+    <xsd:attribute name="c" type="s:ST_Xstring"/>
+    <xsd:attribute name="cp" type="xsd:unsignedInt"/>
+    <xsd:attribute name="in" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="bc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="fc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="i" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="un" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="st" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="b" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_String">
+    <xsd:sequence>
+      <xsd:element name="tpls" minOccurs="0" maxOccurs="unbounded" type="CT_Tuples"/>
+      <xsd:element name="x" minOccurs="0" maxOccurs="unbounded" type="CT_X"/>
+    </xsd:sequence>
+    <xsd:attribute name="v" use="required" type="s:ST_Xstring"/>
+    <xsd:attribute name="u" type="xsd:boolean"/>
+    <xsd:attribute name="f" type="xsd:boolean"/>
+    <xsd:attribute name="c" type="s:ST_Xstring"/>
+    <xsd:attribute name="cp" type="xsd:unsignedInt"/>
+    <xsd:attribute name="in" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="bc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="fc" type="ST_UnsignedIntHex" use="optional"/>
+    <xsd:attribute name="i" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="un" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="st" type="xsd:boolean" use="optional" default="false"/>
+    <xsd:attribute name="b" type="xsd:boolean" use="optional" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_DateTime">
+    <xsd:sequence>
+      <xsd:element name="x" minOccurs="0" maxOccurs="unbounded" type="CT_X"/>
+    </xsd:sequence>
+    <xsd:attribute name="v" use="required" type="xsd:dateTime"/>
+    <xsd:attribute name="u" type="xsd:boolean"/>
+    <xsd:attribute name="f" type="xsd:boolean"/>
+    <xsd:attribute name="c" type="s:ST_Xstring"/>
+    <xsd:attribute name="cp" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_FieldGroup">
+    <xsd:sequence>
+      <xsd:element name="rangePr" minOccurs="0" type="CT_RangePr"/>
+      <xsd:element name="discretePr" minOccurs="0" type="CT_DiscretePr"/>
+      <xsd:element name="groupItems" minOccurs="0" type="CT_GroupItems"/>
+    </xsd:sequence>
+    <xsd:attribute name="par" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="base" type="xsd:unsignedInt" use="optional"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_RangePr">
+    <xsd:attribute name="autoStart" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="autoEnd" type="xsd:boolean" default="true"/>
+    <xsd:attribute name="groupBy" type="ST_GroupBy" default="range"/>
+    <xsd:attribute name="startNum" type="xsd:double"/>
+    <xsd:attribute name="endNum" type="xsd:double"/>
+    <xsd:attribute name="startDate" type="xsd:dateTime"/>
+    <xsd:attribute name="endDate" type="xsd:dateTime"/>
+    <xsd:attribute name="groupInterval" type="xsd:double" default="1"/>
+  </xsd:complexType>
+  <xsd:simpleType name="ST_GroupBy">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="range"/>
+      <xsd:enumeration value="seconds"/>
+      <xsd:enumeration value="minutes"/>
+      <xsd:enumeration value="hours"/>
+      <xsd:enumeration value="days"/>
+      <xsd:enumeration value="months"/>
+      <xsd:enumeration value="quarters"/>
+      <xsd:enumeration value="years"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+  <xsd:complexType name="CT_DiscretePr">
+    <xsd:sequence>
+      <xsd:element name="x" maxOccurs="unbounded" type="CT_Index"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_GroupItems">
+    <xsd:choice maxOccurs="unbounded">
+      <xsd:element name="m" type="CT_Missing"/>
+      <xsd:element name="n" type="CT_Number"/>
+      <xsd:element name="b" type="CT_Boolean"/>
+      <xsd:element name="e" type="CT_Error"/>
+      <xsd:element name="s" type="CT_String"/>
+      <xsd:element name="d" type="CT_DateTime"/>
+    </xsd:choice>
+    <xsd:attribute name="count" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_PivotCacheRecords">
+    <xsd:sequence>
+      <xsd:element name="r" minOccurs="0" maxOccurs="unbounded" type="CT_Record"/>
+      <xsd:element name="extLst" minOccurs="0" type="CT_ExtensionList"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_Record">
+    <xsd:choice maxOccurs="unbounded">
+      <xsd:element name="m" type="CT_Missing"/>
+      <xsd:element name="n" type="CT_Number"/>
+      <xsd:element name="b" type="CT_Boolean"/>
+      <xsd:element name="e" type="CT_Error"/>
+      <xsd:element name="s" type="CT_String"/>
+      <xsd:element name="d" type="CT_DateTime"/>
+      <xsd:element name="x" type="CT_Index"/>
+    </xsd:choice>
+  </xsd:complexType>
+  <xsd:complexType name="CT_PCDKPIs">
+    <xsd:sequence>
+      <xsd:element name="kpi" minOccurs="0" maxOccurs="unbounded" type="CT_PCDKPI"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_PCDKPI">
+    <xsd:attribute name="uniqueName" use="required" type="s:ST_Xstring"/>
+    <xsd:attribute name="caption" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="displayFolder" type="s:ST_Xstring"/>
+    <xsd:attribute name="measureGroup" type="s:ST_Xstring"/>
+    <xsd:attribute name="parent" type="s:ST_Xstring"/>
+    <xsd:attribute name="value" use="required" type="s:ST_Xstring"/>
+    <xsd:attribute name="goal" type="s:ST_Xstring"/>
+    <xsd:attribute name="status" type="s:ST_Xstring"/>
+    <xsd:attribute name="trend" type="s:ST_Xstring"/>
+    <xsd:attribute name="weight" type="s:ST_Xstring"/>
+    <xsd:attribute name="time" type="s:ST_Xstring"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CacheHierarchies">
+    <xsd:sequence>
+      <xsd:element name="cacheHierarchy" minOccurs="0" maxOccurs="unbounded"
+        type="CT_CacheHierarchy"/>
+    </xsd:sequence>
+    <xsd:attribute name="count" type="xsd:unsignedInt"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_CacheHierarchy">
+    <xsd:sequence>
+      <xsd:element name="fieldsUsage" minOccurs="0" type="CT_FieldsUsage"/>
+      <xsd:element name="groupLevels" minOccurs="0" type="CT_GroupLevels"/>
+      <xsd:element name="extLst" minOccurs="0" type="CT_ExtensionList"/>
+    </xsd:sequence>
+    <xsd:attribute name="uniqueName" use="required" type="s:ST_Xstring"/>
+    <xsd:attribute name="caption" use="optional" type="s:ST_Xstring"/>
+    <xsd:attribute name="measure" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="set" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="parentSet" type="xsd:unsignedInt" use="optional"/>
+    <xsd:attribute name="iconSet" type="xsd:int" default="0"/>
+    <xsd:attribute name="attribute" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="time" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="keyAttribute" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="defaultMemberUniqueName" type="s:ST_Xstring"/>
+    <xsd:attribute name="allUniqueName" type="s:ST_Xstring"/>
+    <xsd:attribute name="allCaption" type="s:ST_Xstring"/>
+    <xsd:attribute name="dimensionUniqueName" type="s:ST_Xstring"/>
+    <xsd:attribute name="displayFolder" type="s:ST_Xstring"/>
+    <xsd:attribute name="measureGroup" type="s:ST_Xstring"/>
+    <xsd:attribute name="measures" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="count" use="required" type="xsd:unsignedInt"/>
+    <xsd:attribute name="oneField" type="xsd:boolean" default="false"/>
+    <xsd:attribute name="memberValueDatatype" use="optional" type="xsd:unsignedShort"/>
+    <xsd:attribute name="unbalanced" use="optional" type="xsd:boolean"/>
+    <xsd:attribute name="unbalancedGroup" use="optional" type="xsd:boolean"/>
+    <xsd:attribute name="hidden" type="xsd:boolean" default="false"/>
+  </xsd:complexType>
+  <xsd:complexType name="CT_FieldsUsage">
+    <xsd:sequence>
+      <xsd:element name="fieldUsage" minOccurs="0" maxOccurs="unbounded" type="CT_FieldU
